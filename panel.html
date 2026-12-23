@@ -16,7 +16,7 @@ a{color:inherit}.otras{display:flex;gap:10px}
 button:hover,.b:hover{background:rgba(42,29,21,.09)}button:disabled{opacity:.4;cursor:default}
 .fuerte{background:#2a1d15;color:#faf6ef}.fuerte:hover:not(:disabled){background:#65452f}
 :focus-visible{outline:3px solid #c0a271;outline-offset:2px}
-input,select{width:100%;min-height:48px;padding:8px 12px;border:1px solid #8d7a69;border-radius:3px;background:#faf6ef}
+textarea{font:inherit;color:inherit;resize:vertical}input,select,textarea{width:100%;min-height:48px;padding:8px 12px;border:1px solid #8d7a69;border-radius:3px;background:#faf6ef}
 h1,h2{font:500 28px/1.15 'Bodoni Moda',Didot,serif;font-variation-settings:'opsz' 11;margin:0}
 label{display:block;margin-top:18px}label span{display:block;margin-bottom:5px}
 #entrar{margin:auto;width:min(420px,calc(100% - 32px));background:#faf6ef;padding:36px}
@@ -29,6 +29,9 @@ label{display:block;margin-top:18px}label span{display:block;margin-bottom:5px}
 iframe{border:0;width:100%;height:100%;background:#f3eadf}.celu iframe{width:390px}
 dialog{border:0;padding:30px;width:min(480px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:#faf6ef;color:inherit}
 dialog::backdrop{background:rgba(16,13,11,.6)}dialog .pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#dservicios{width:min(760px,calc(100% - 24px))}#fnuevo{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid #cbbfae}#fnuevo label{flex:1 1 240px}
+#servicios{margin-top:16px}#servicios div{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0;border-top:1px solid #cbbfae}#servicios input{flex:1 1 230px;width:auto}#servicios button{padding-inline:13px}#servicios .oculto input{opacity:.5}
+@media(max-width:600px){#servicios input{flex-basis:100%}}
 #versiones div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #cbbfae}
 @media(max-width:1000px){.barra{gap:8px;padding:8px 12px}.barra select{flex:1 1 0}.otras{order:3;flex:0 0 100%;overflow-x:auto;padding:3px}.otras>*{flex:none;padding-inline:14px}#estado{order:4;flex-basis:100%;font-size:16px}#vista{display:none}}
 </style>
@@ -49,6 +52,8 @@ dialog::backdrop{background:rgba(16,13,11,.6)}dialog .pie{display:flex;flex-wrap
     <button class="fuerte" id="guardar" disabled>Guardar</button>
     <div class="otras"><button id="deshacer" disabled>Deshacer</button>
     <button id="original" disabled>Texto original</button>
+    <button id="bservicios">Servicios</button>
+    <button id="bmensajes">Mensajes</button>
     <button id="bdatos">Mis datos</button>
     <button id="bversiones">Versiones</button>
     <button id="vista">Ver como celular</button>
@@ -66,15 +71,28 @@ dialog::backdrop{background:rgba(16,13,11,.6)}dialog .pie{display:flex;flex-wrap
   <label><span>Matrícula</span><input id="d-matricula"></label>
   <div class="pie"><button class="fuerte" value="ok">Aplicar</button><button value="no" formnovalidate>Cancelar</button></div>
 </form></dialog>
+<dialog id="dservicios"><h2>Servicios</h2>
+  <p>Cambiales el nombre, el orden, ocultalos o agregá uno nuevo. Con "Abrir" editás su página.</p>
+  <div id="servicios"></div>
+  <form id="fnuevo"><label><span>Agregar un servicio</span><input id="nuevo" placeholder="Nombre del servicio" maxlength="80" required></label><button class="fuerte">Agregar</button></form>
+  <label><span>Cómo se llama el menú</span><input id="menu" maxlength="30"></label>
+  <div class="pie"><button data-cerrar>Listo</button></div></dialog>
+<dialog id="dmensajes"><form method="dialog">
+  <h2>Mensajes de WhatsApp</h2>
+  <p>Lo que aparece escrito cuando alguien toca un botón. Si lo dejás vacío vuelve al original.</p>
+  <label><span>Botones de esta página</span><textarea id="m-pag" rows="3" maxlength="300"></textarea></label>
+  <label><span>Menú, pie de página y botón flotante (en toda la web)</span><textarea id="m-g" rows="3" maxlength="300"></textarea></label>
+  <div class="pie"><button class="fuerte" value="ok">Aplicar</button><button value="no">Cancelar</button></div>
+</form></dialog>
 <dialog id="dversiones"><h2>Versiones anteriores</h2><p>Se guardan las últimas 30. Al elegir una la ves primero; se publica recién cuando tocás Guardar.</p><div id="versiones"></div><div class="pie"><button data-cerrar>Cerrar</button></div></dialog>
 <dialog id="dsalir"><h2>Tenés cambios sin guardar</h2><div class="pie"><button class="fuerte" data-cerrar>Seguir editando</button><button id="salirigual">Salir sin guardar</button></div></dialog>
 <input type="file" id="archivo" accept="image/*,.heic,.heif" hidden>
 <script src="config.js"></script>
 <script>
-const PAGS = [["index", "Inicio"], ["monotributo", "Monotributo"], ["ingresos-brutos", "Ingresos Brutos"], ["devolucion-de-percepciones", "Devolución de percepciones"], ["servicios-laborales", "Servicios laborales"], ["certificaciones-de-ingresos", "Certificaciones de ingresos"], ["constitucion-de-sociedades", "Constitución de sociedades"], ["sobre-mi", "Sobre mí"], ["contacto", "Contacto"]], BASE = {"tel": "3549 52 07 69", "mail": "Contadora.navarroagustina@gmail.com", "matricula": "10-23234-7"};
+const SERV = [["monotributo", "Monotributo", "g.bc6c1164"], ["ingresos-brutos", "Ingresos Brutos", "g.6ca212c1"], ["devolucion-de-percepciones", "Devolución de percepciones", "g.ced4432c"], ["servicios-laborales", "Servicios laborales", "g.7d679090"], ["certificaciones-de-ingresos", "Certificaciones de ingresos", "g.4f67cfb1"], ["constitucion-de-sociedades", "Constitución de sociedades", "g.06894211"]], BASE = {"tel": "3549 52 07 69", "mail": "Contadora.navarroagustina@gmail.com", "matricula": "10-23234-7"};
 const $ = i => document.getElementById(i), copia = x => JSON.parse(JSON.stringify(x));
 const PRUEBA = location.protocol === 'file:' || new URLSearchParams(location.search).has('prueba');
-const VACIO = { t: {}, l: {}, f: {}, d: {} };
+const VACIO = { t: {}, l: {}, f: {}, d: {}, b: {}, m: {}, s: null };
 let C = copia(VACIO), sucio = false, pila = [], ultima = null, foco = null, sb = null, cual = 0;
 const f = $('f');
 const estado = (t, mal) => { $('estado').textContent = t; $('estado').classList.toggle('mal', !!mal); };
@@ -82,21 +100,62 @@ const mandar = () => f.contentWindow.postMessage({ t: 'contenido', C }, location
 const botones = () => { $('guardar').disabled = !sucio; $('deshacer').disabled = !pila.length; $('original').disabled = !(foco && (foco in C.t || foco in C.l)); };
 // guarda un paso para Deshacer; mientras se escribe en el mismo texto cuenta como uno solo
 function paso(clave) { if (clave && clave === ultima) return; pila.push(copia(C)); if (pila.length > 60) pila.shift(); ultima = clave; }
-function cambio(redibujar) { cual++; sucio = true; estado('Cambios sin guardar'); botones(); if (redibujar) mandar(); }
+function cambio(redibujar) { cual++; sucio = true; estado('Cambios sin guardar'); botones(); if (redibujar) { paginas(); mandar(); } }
 const waMas = t => `https://wa.me/${CFG.WA_MAS}?text=${encodeURIComponent(t)}`;
 
 addEventListener('message', e => {
   if (e.source !== f.contentWindow || (location.protocol !== 'file:' && e.origin !== location.origin)) return;
   const m = e.data || {};
-  if (m.t === 'listo') mandar();
+  if (m.t === 'listo') { deFabrica = m.m || {}; mandar(); }
+  if (m.t === 'bloques') { paso(); C.b[m.p] = m.v; cambio(true); }
+  if (m.t === 'datos') $('bdatos').click();
   if (m.t === 'texto') { paso('t' + m.k); C.t[m.k] = m.v; cambio(); }
   if (m.t === 'lista') { paso(m.escribiendo ? 'l' + m.k : null); C.l[m.k] = m.v; cambio(!m.escribiendo); }
   if (m.t === 'foto') { elegida = m.k; $('archivo').value = ''; $('archivo').click(); }
   if (m.t === 'foco') { foco = m.k; ultima = null; botones(); }
   if (m.t === 'ir') ir(m.p);
 });
-function ir(p) { if (!PAGS.some(x => x[0] === p)) return; $('pagina').value = p; foco = null; f.src = p + '.html?editar' + (PRUEBA ? '&prueba' : ''); $('ver').href = p + '.html' + (PRUEBA ? '?prueba' : ''); botones(); }
-PAGS.forEach(([v, n]) => $('pagina').add(new Option(n, v)));
+let pag = 'index', deFabrica = {};
+const esNuevo = id => !SERV.some(s => s[0] === id);
+const servicios = () => { const s = (C.s || []).map(x => ({ ...x })); return [...s, ...SERV.filter(f => !s.some(x => x.id === f[0])).map(f => ({ id: f[0] }))]; };
+const claveNombre = id => esNuevo(id) ? id + '.nombre' : SERV.find(s => s[0] === id)[2];
+const nombre = id => C.t[claveNombre(id)] ?? (esNuevo(id) ? '' : SERV.find(s => s[0] === id)[1]);
+const listaPaginas = () => [['index', 'Inicio'], ...servicios().map(s => [s.id, (nombre(s.id).trim() || 'Sin nombre') + (s.oculto ? ' (oculto)' : '')]), ['sobre-mi', 'Sobre mí'], ['contacto', 'Contacto']];
+function paginas() { const L = listaPaginas(); $('pagina').replaceChildren(...L.map(([v, n]) => new Option(n, v))); if (L.some(x => x[0] === pag)) $('pagina').value = pag; else ir('index'); }
+function ir(p) {
+  if (!listaPaginas().some(x => x[0] === p)) return;
+  pag = p; $('pagina').value = p; foco = null;
+  const n = !['index', 'sobre-mi', 'contacto'].includes(p) && esNuevo(p), q = n ? ['s=' + p] : [], url = (n ? 'servicio' : p) + '.html', pr = PRUEBA ? ['prueba'] : [];
+  f.src = url + '?' + [...q, 'editar', ...pr].join('&'); $('ver').href = url + (q.length + pr.length ? '?' + [...q, ...pr].join('&') : ''); botones();
+}
+
+// ---------- servicios ----------
+function dibujarServicios() {
+  const S = servicios();
+  $('servicios').replaceChildren(...S.map((s, i) => {
+    const d = document.createElement('div'), n = document.createElement('input'), b = (t, l, fn, no) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.setAttribute('aria-label', l + ' ' + nombre(s.id)); x.disabled = !!no; x.onclick = fn; return x; };
+    const mover = k => { S.splice(i + k, 0, S.splice(i, 1)[0]); paso(); C.s = S; cambio(true); dibujarServicios(); };
+    n.value = nombre(s.id); n.maxLength = 80; n.setAttribute('aria-label', 'Nombre del servicio'); n.oninput = () => { paso('n' + s.id); C.t[claveNombre(s.id)] = n.value; cambio(true); };
+    d.classList.toggle('oculto', !!s.oculto);
+    d.append(n, b('↑', 'Subir', () => mover(-1), !i), b('↓', 'Bajar', () => mover(1), i === S.length - 1),
+      b(s.oculto ? 'Mostrar' : 'Ocultar', s.oculto ? 'Mostrar' : 'Ocultar', () => { s.oculto = !s.oculto; paso(); C.s = S; cambio(true); dibujarServicios(); }),
+      b('Abrir', 'Abrir', () => { $('dservicios').close(); ir(s.id); }));
+    if (esNuevo(s.id)) d.append(b('Quitar', 'Quitar', () => { paso(); C.s = S.filter(x => x !== s); ['t', 'l', 'f', 'b', 'm'].forEach(g => { for (const k in C[g]) if (k === s.id || k.startsWith(s.id + '.')) delete C[g][k]; }); cambio(true); dibujarServicios(); }));
+    return d;
+  }));
+}
+$('bservicios').onclick = () => { dibujarServicios(); $('menu').value = C.t['g.menu'] ?? 'Servicios'; $('dservicios').showModal(); };
+$('menu').oninput = () => { paso('menu'); if ($('menu').value.trim()) C.t['g.menu'] = $('menu').value; else delete C.t['g.menu']; cambio(true); };
+$('fnuevo').onsubmit = e => {
+  e.preventDefault(); const t = $('nuevo').value.trim(); if (!t) return;
+  const id = 'n' + Date.now().toString(36); paso(); C.s = [...servicios(), { id }]; C.t[id + '.nombre'] = t; $('nuevo').value = ''; cambio(true); $('dservicios').close(); ir(id);
+  estado('Servicio agregado. Completá su página y tocá Guardar.');
+};
+
+// ---------- mensajes de WhatsApp ----------
+const claveMsj = { pag: () => pag, g: () => 'g' };
+$('bmensajes').onclick = () => { for (const k in claveMsj) { $('m-' + k).value = C.m[claveMsj[k]()] || ''; $('m-' + k).placeholder = k === 'pag' && esNuevo(pag) && nombre(pag) && !['index', 'sobre-mi', 'contacto'].includes(pag) ? `Hola Agustina, quiero asesorarme sobre ${nombre(pag)}.` : deFabrica[k] || ''; } $('dmensajes').showModal(); };
+$('dmensajes').querySelector('form').onsubmit = e => { if (e.submitter?.value !== 'ok') return; paso(); for (const k in claveMsj) { const v = $('m-' + k).value.trim(), c = claveMsj[k](); if (v) C.m[c] = v; else delete C.m[c]; } cambio(true); };
 $('pagina').onchange = e => ir(e.target.value);
 $('deshacer').onclick = () => { C = pila.pop(); ultima = null; cambio(true); };
 $('original').onclick = () => { paso(); delete C.t[foco]; delete C.l[foco]; cambio(true); };
@@ -173,7 +232,7 @@ async function abrir() {
     const r = await sb.from('tienda_sitios').select('contenido').eq('id', CFG.SITIO).single(); if (r.error) throw new Error('No se pudo cargar la página.');
     C = { ...copia(VACIO), ...r.data.contenido };
   }
-  $('entrar').hidden = true; $('panel').hidden = false; $('prueba').hidden = !PRUEBA; ir('index');
+  $('entrar').hidden = true; $('panel').hidden = false; $('prueba').hidden = !PRUEBA; paginas(); ir('index');
 }
 $('entrar').onsubmit = async e => {
   e.preventDefault(); $('error').textContent = ''; $('bentrar').disabled = true;

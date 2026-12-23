@@ -10,6 +10,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
 matchMedia('(min-width:1001px)').addEventListener('change',cerrar);
 const fl=$('.flota'),fv=()=>fl.classList.toggle('no',scrollY<innerHeight*.7||$$('.vias').some(x=>x.offsetParent));
 addEventListener('scroll',fv,{passive:true});addEventListener('hashchange',()=>setTimeout(fv));fv();
-const v=$$('.vitrina img');
-$$('.indice a').forEach(a=>['mouseenter','focus'].forEach(t=>a.addEventListener(t,()=>v.forEach((im,i)=>im.classList.toggle('ve',i==a.dataset.v)))));
+['mouseover','focusin'].forEach(t=>document.addEventListener(t,e=>{const l=e.target.closest?.('.indice li[data-s]');if(l)$$('.vitrina img').forEach(i=>i.classList.toggle('ve',i.dataset.s===l.dataset.s))}));
 }

@@ -243,3 +243,17 @@ p{text-wrap:pretty}
   .portada{background:var(--arena);padding-top:calc(var(--alto) + 170px)}
   .portada>img{height:400px;object-position:88% 100%;filter:brightness(1.25)}
 }
+
+/* lo que se arma desde el panel */
+.espera main{visibility:hidden}
+p[data-c]{white-space:pre-line}
+.datos div{color:var(--topo)}
+.pie li a{column-gap:.3em}
+@media(min-width:761px){.tipos li:nth-child(4n+1){padding-left:0;border-left:0}.tipos li:nth-child(n+5){border-top:1px solid rgba(243,234,223,.25)}}
+.marfil .tipos b,.papel .tipos b,.arena .tipos b{color:var(--nogal)}
+.marfil .tipos,.marfil .tipos li,.papel .tipos,.papel .tipos li,.arena .tipos,.arena .tipos li{border-color:rgba(42,29,21,.25)}
+.negro .lista ol li::before,.cafe .lista ol li::before,.nogal .lista ol li::before{color:var(--oro)}
+.banda.negro .indice li,.banda.cafe .indice li,.banda.nogal .indice li,.otros.negro a,.otros.cafe a,.otros.nogal a{border-color:rgba(243,234,223,.25)}
+.banda.negro .indice li span,.banda.cafe .indice li span,.banda.nogal .indice li span{color:inherit}
+.imagen{min-height:320px;aspect-ratio:4/3;background:rgba(141,122,105,.3)}
+.aparte.sola{grid-template-columns:minmax(0,1fr)}.aparte .cuerpo{margin-top:22px;max-width:44em}
