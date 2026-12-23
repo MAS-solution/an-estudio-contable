@@ -1,0 +1,2 @@
+// Datos públicos de conexión (clave anónima: solo lee; para guardar hace falta el usuario).
+var CFG = { SB_URL: 'https://mpfrcnrdlyjmrlxpttrb.supabase.co', SB_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wZnJjbnJkbHlqbXJseHB0dHJiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NjIxNzUsImV4cCI6MjExMDUzODE3NX0.SNBQTpLdnd_M5NxgrNO1xnwiaVbesR05tMqdLTvGX4Q', SITIO: 'an-estudio', BUCKET: 'tiendas', WA_MAS: '5493513107481' };

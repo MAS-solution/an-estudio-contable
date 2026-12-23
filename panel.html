@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel | AN Estudio Contable</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#cbbfae;color:#2a1d15;font:17px/1.45 Jost,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,.b{min-height:46px;padding:8px 18px;border:1px solid #2a1d15;border-radius:3px;background:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+a{color:inherit}.otras{display:flex;gap:10px}
+button:hover,.b:hover{background:rgba(42,29,21,.09)}button:disabled{opacity:.4;cursor:default}
+.fuerte{background:#2a1d15;color:#faf6ef}.fuerte:hover:not(:disabled){background:#65452f}
+:focus-visible{outline:3px solid #c0a271;outline-offset:2px}
+input,select{width:100%;min-height:48px;padding:8px 12px;border:1px solid #8d7a69;border-radius:3px;background:#faf6ef}
+h1,h2{font:500 28px/1.15 'Bodoni Moda',Didot,serif;font-variation-settings:'opsz' 11;margin:0}
+label{display:block;margin-top:18px}label span{display:block;margin-bottom:5px}
+#entrar{margin:auto;width:min(420px,calc(100% - 32px));background:#faf6ef;padding:36px}
+#entrar .fuerte{width:100%;margin-top:24px}#entrar p{margin:10px 0 0}#error{color:#9b2c1c;min-height:1.4em}
+#panel{flex:1;display:flex;flex-direction:column;min-height:0}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;background:#faf6ef}
+.barra select{width:auto;flex:0 1 270px}#estado{flex:1 1 150px;color:#57443a}#estado.mal{color:#9b2c1c}
+.aviso{background:#65452f;color:#faf6ef;padding:7px 16px;font-size:16px}
+#marco{flex:1;min-height:0;display:flex;justify-content:center}
+iframe{border:0;width:100%;height:100%;background:#f3eadf}.celu iframe{width:390px}
+dialog{border:0;padding:30px;width:min(480px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:#faf6ef;color:inherit}
+dialog::backdrop{background:rgba(16,13,11,.6)}dialog .pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#versiones div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #cbbfae}
+@media(max-width:1000px){.barra{gap:8px;padding:8px 12px}.barra select{flex:1 1 0}.otras{order:3;flex:0 0 100%;overflow-x:auto;padding:3px}.otras>*{flex:none;padding-inline:14px}#estado{order:4;flex-basis:100%;font-size:16px}#vista{display:none}}
+</style>
+</head>
+<body>
+<form id="entrar" hidden>
+  <h1>Panel de tu página</h1>
+  <label><span>Correo electrónico</span><input id="mail" type="email" autocomplete="username" required></label>
+  <label><span>Contraseña</span><input id="clave" type="password" autocomplete="current-password" required></label>
+  <button class="fuerte" id="bentrar">Entrar</button>
+  <p id="error" role="alert"></p>
+  <p><a id="olvido" target="_blank" rel="noopener">Me olvidé la contraseña</a></p>
+</form>
+<div id="panel" hidden>
+  <div class="aviso" id="prueba" hidden>Modo prueba: lo que guardes queda solo en este navegador.</div>
+  <div class="barra">
+    <select id="pagina" aria-label="Página que estás editando"></select>
+    <button class="fuerte" id="guardar" disabled>Guardar</button>
+    <div class="otras"><button id="deshacer" disabled>Deshacer</button>
+    <button id="original" disabled>Texto original</button>
+    <button id="bdatos">Mis datos</button>
+    <button id="bversiones">Versiones</button>
+    <button id="vista">Ver como celular</button>
+    <a class="b" id="ver" target="_blank" rel="noopener">Ver página</a>
+    <button id="salir">Salir</button></div>
+    <span id="estado" role="status">Tocá cualquier texto para cambiarlo.</span>
+  </div>
+  <div id="marco"><iframe id="f" title="Tu página, en edición"></iframe></div>
+</div>
+<dialog id="ddatos"><form method="dialog">
+  <h2>Mis datos</h2>
+  <p>Cambian en toda la página, también en los botones.</p>
+  <label><span>WhatsApp (con característica, sin 0 ni 15)</span><input id="d-tel" inputmode="tel"></label>
+  <label><span>Correo electrónico</span><input id="d-mail" type="email"></label>
+  <label><span>Matrícula</span><input id="d-matricula"></label>
+  <div class="pie"><button class="fuerte" value="ok">Aplicar</button><button value="no" formnovalidate>Cancelar</button></div>
+</form></dialog>
+<dialog id="dversiones"><h2>Versiones anteriores</h2><p>Se guardan las últimas 30. Al elegir una la ves primero; se publica recién cuando tocás Guardar.</p><div id="versiones"></div><div class="pie"><button data-cerrar>Cerrar</button></div></dialog>
+<dialog id="dsalir"><h2>Tenés cambios sin guardar</h2><div class="pie"><button class="fuerte" data-cerrar>Seguir editando</button><button id="salirigual">Salir sin guardar</button></div></dialog>
+<input type="file" id="archivo" accept="image/*,.heic,.heif" hidden>
+<script src="config.js"></script>
+<script>
+const PAGS = [["index", "Inicio"], ["monotributo", "Monotributo"], ["ingresos-brutos", "Ingresos Brutos"], ["devolucion-de-percepciones", "Devolución de percepciones"], ["servicios-laborales", "Servicios laborales"], ["certificaciones-de-ingresos", "Certificaciones de ingresos"], ["constitucion-de-sociedades", "Constitución de sociedades"], ["sobre-mi", "Sobre mí"], ["contacto", "Contacto"]], BASE = {"tel": "3549 52 07 69", "mail": "Contadora.navarroagustina@gmail.com", "matricula": "1023234-7"};
+const $ = i => document.getElementById(i), copia = x => JSON.parse(JSON.stringify(x));
+const PRUEBA = location.protocol === 'file:' || new URLSearchParams(location.search).has('prueba');
+const VACIO = { t: {}, l: {}, f: {}, d: {} };
+let C = copia(VACIO), sucio = false, pila = [], ultima = null, foco = null, sb = null, cual = 0;
+const f = $('f');
+const estado = (t, mal) => { $('estado').textContent = t; $('estado').classList.toggle('mal', !!mal); };
+const mandar = () => f.contentWindow.postMessage({ t: 'contenido', C }, location.protocol === 'file:' ? '*' : location.origin);
+const botones = () => { $('guardar').disabled = !sucio; $('deshacer').disabled = !pila.length; $('original').disabled = !(foco && (foco in C.t || foco in C.l)); };
+// guarda un paso para Deshacer; mientras se escribe en el mismo texto cuenta como uno solo
+function paso(clave) { if (clave && clave === ultima) return; pila.push(copia(C)); if (pila.length > 60) pila.shift(); ultima = clave; }
+function cambio(redibujar) { cual++; sucio = true; estado('Cambios sin guardar'); botones(); if (redibujar) mandar(); }
+const waMas = t => `https://wa.me/${CFG.WA_MAS}?text=${encodeURIComponent(t)}`;
+
+addEventListener('message', e => {
+  if (e.source !== f.contentWindow || (location.protocol !== 'file:' && e.origin !== location.origin)) return;
+  const m = e.data || {};
+  if (m.t === 'listo') mandar();
+  if (m.t === 'texto') { paso('t' + m.k); C.t[m.k] = m.v; cambio(); }
+  if (m.t === 'lista') { paso(m.escribiendo ? 'l' + m.k : null); C.l[m.k] = m.v; cambio(!m.escribiendo); }
+  if (m.t === 'foto') { elegida = m.k; $('archivo').value = ''; $('archivo').click(); }
+  if (m.t === 'foco') { foco = m.k; ultima = null; botones(); }
+  if (m.t === 'ir') ir(m.p);
+});
+function ir(p) { if (!PAGS.some(x => x[0] === p)) return; $('pagina').value = p; foco = null; f.src = p + '.html?editar' + (PRUEBA ? '&prueba' : ''); $('ver').href = p + '.html' + (PRUEBA ? '?prueba' : ''); botones(); }
+PAGS.forEach(([v, n]) => $('pagina').add(new Option(n, v)));
+$('pagina').onchange = e => ir(e.target.value);
+$('deshacer').onclick = () => { C = pila.pop(); ultima = null; cambio(true); };
+$('original').onclick = () => { paso(); delete C.t[foco]; delete C.l[foco]; cambio(true); };
+$('vista').onclick = () => { $('vista').textContent = $('marco').classList.toggle('celu') ? 'Ver como computadora' : 'Ver como celular'; };
+addEventListener('beforeunload', e => { if (sucio) e.preventDefault(); });
+document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+// ---------- mis datos ----------
+$('bdatos').onclick = () => { for (const k in BASE) $('d-' + k).value = C.d[k] || BASE[k]; $('ddatos').returnValue = ''; $('ddatos').showModal(); };
+$('ddatos').querySelector('form').onsubmit = e => {
+  if (e.submitter?.value !== 'ok') return;
+  const n = $('d-tel').value.replace(/\D/g, '').replace(/^0+/, '').replace(/^549?/, '');
+  $('d-tel').setCustomValidity(n.length === 10 ? '' : 'Tiene que tener 10 números, por ejemplo 3549 52 07 69');
+  if (!$('d-tel').reportValidity()) { e.preventDefault(); return; }
+  paso(); for (const k in BASE) { const v = $('d-' + k).value.trim(); if (v && v !== BASE[k]) C.d[k] = v; else delete C.d[k]; } cambio(true);
+};
+$('d-tel').oninput = () => $('d-tel').setCustomValidity('');
+
+// ---------- fotos: se achican antes de subir; las HEIC del iPhone se pasan a JPG ----------
+let elegida = null;
+$('archivo').onchange = async () => {
+  const a = $('archivo').files[0], k = elegida; if (!a || !k) return;
+  estado('Subiendo la foto…');
+  try {
+    const b = await achicar(a, PRUEBA ? 1100 : 1800, PRUEBA ? .75 : .84); let url;
+    if (PRUEBA) url = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+    else { const n = `${CFG.SITIO}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`; const r = await sb.storage.from(CFG.BUCKET).upload(n, b, { contentType: 'image/jpeg', cacheControl: '31536000' }); if (r.error) throw r.error; url = sb.storage.from(CFG.BUCKET).getPublicUrl(n).data.publicUrl; }
+    paso(); C.f[k] = url; cambio(true);
+  } catch (e) { estado('No se pudo subir la foto: ' + (e.message || e), true); }
+};
+const script = (src, integrity) => new Promise((ok, mal) => { const s = document.createElement('script'); Object.assign(s, { src, integrity, crossOrigin: 'anonymous', onload: ok, onerror: () => mal(new Error('Revisá la conexión a internet.')) }); document.head.append(s); });
+async function achicar(a, max, q) {
+  try { return await directo(a, max, q); } catch (e) {
+    const cab = String.fromCharCode(...new Uint8Array(await a.slice(4, 12).arrayBuffer()));
+    if (!/hei[cf]/i.test(a.type + a.name) && !/^ftyp(hei|hev|mif1|msf1)/.test(cab)) throw e;
+    if (!window.heic2any) await script('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js', 'sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL');
+    const j = await heic2any({ blob: a, toType: 'image/jpeg', quality: .92 }); return directo(Array.isArray(j) ? j[0] : j, max, q);
+  }
+}
+function directo(a, max, q) {
+  return new Promise((ok, mal) => { const i = new Image(), u = URL.createObjectURL(a);
+    i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : mal(new Error('No se pudo leer.')), 'image/jpeg', q); };
+    i.onerror = () => { URL.revokeObjectURL(u); mal(new Error('ese archivo no es una foto.')); }; i.src = u; });
+}
+
+// ---------- guardar y versiones ----------
+$('guardar').onclick = async () => {
+  const v = cual, dato = copia(C); $('guardar').disabled = true; estado('Guardando…');
+  try {
+    if (PRUEBA) localStorage.setItem('an-prueba', JSON.stringify(dato));
+    else { const r = await sb.from('tienda_sitios').update({ contenido: dato }).eq('id', CFG.SITIO).select('actualizado'); if (r.error) throw r.error; if (!r.data.length) throw new Error('tu usuario no tiene permiso.'); }
+    if (v === cual) { sucio = false; estado('Guardado a las ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + (PRUEBA ? '' : '. Ya se ve en tu página.')); }
+  } catch (e) { estado('No se guardó: ' + (e.name === 'QuotaExceededError' ? 'en modo prueba no entran más fotos.' : e.message || e), true); }
+  botones();
+};
+$('bversiones').onclick = async () => {
+  $('dversiones').showModal(); const c = $('versiones'); c.textContent = 'Cargando…';
+  if (PRUEBA) { c.textContent = 'En modo prueba no hay historial. Funciona cuando la página está publicada.'; return; }
+  const r = await sb.from('tienda_versiones').select('guardado,contenido').eq('tienda_id', CFG.SITIO).order('guardado', { ascending: false }).limit(30);
+  if (r.error) { c.textContent = 'No se pudieron cargar. Probá de nuevo.'; return; }
+  c.textContent = r.data.length ? '' : 'Todavía no hay. Aparecen a medida que guardás cambios.';
+  r.data.forEach(v => { const d = document.createElement('div'), b = document.createElement('button'); b.textContent = 'Ver esta'; b.onclick = () => { paso(); C = { ...copia(VACIO), ...v.contenido }; cambio(true); $('dversiones').close(); }; d.append(new Date(v.guardado).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), b); c.append(d); });
+};
+
+// ---------- entrar y salir ----------
+const irse = async () => { sucio = false; if (PRUEBA) location.href = 'index.html?prueba'; else { await sb.auth.signOut(); location.reload(); } };
+$('salir').onclick = () => sucio ? $('dsalir').showModal() : irse();
+$('salirigual').onclick = irse;
+async function abrir() {
+  if (PRUEBA) { try { C = { ...copia(VACIO), ...JSON.parse(localStorage.getItem('an-prueba') || '{}') }; } catch {} }
+  else {
+    const p = await sb.from('tienda_admins').select('tienda_id').eq('tienda_id', CFG.SITIO); if (p.error) throw new Error('No se pudo conectar. Probá de nuevo.');
+    if (!p.data.length) { await sb.auth.signOut(); throw new Error('Este usuario no tiene permiso para esta página.'); }
+    const r = await sb.from('tienda_sitios').select('contenido').eq('id', CFG.SITIO).single(); if (r.error) throw new Error('No se pudo cargar la página.');
+    C = { ...copia(VACIO), ...r.data.contenido };
+  }
+  $('entrar').hidden = true; $('panel').hidden = false; $('prueba').hidden = !PRUEBA; ir('index');
+}
+$('entrar').onsubmit = async e => {
+  e.preventDefault(); $('error').textContent = ''; $('bentrar').disabled = true;
+  try { const r = await sb.auth.signInWithPassword({ email: $('mail').value.trim(), password: $('clave').value }); if (r.error) throw new Error('Correo o contraseña incorrectos.'); await abrir(); } catch (x) { $('error').textContent = x.message; }
+  $('bentrar').disabled = false;
+};
+(async () => {
+  $('olvido').href = waMas('Hola! Soy de AN Estudio Contable, me olvidé la contraseña del panel de la página.');
+  if (PRUEBA) return abrir();
+  try {
+    await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js', 'sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o');
+    sb = supabase.createClient(CFG.SB_URL, CFG.SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'an-panel' } });
+    const { data } = await sb.auth.getSession(); if (data.session) return await abrir();
+  } catch (x) { $('error').textContent = x.message; }
+  $('entrar').hidden = false;
+})();
+</script>
+</body>
+</html>
