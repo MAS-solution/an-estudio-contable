@@ -19,7 +19,8 @@ const crear = (tag, at = {}, ...h) => { const e = document.createElement(tag); f
 // en las listas de pares (data-par) cada ítem es "título\ndetalle"
 function lista(ul, items) {
   const par = 'par' in ul.dataset;
-  ul.replaceChildren(...items.filter(t => EDITAR || t.trim()).map(t => { const [a, b = ''] = par ? t.split('\n') : [t]; const li = crear('li', {}, crear(par ? 'b' : 'span', { class: 'it' }, a)); if (par) li.append(crear('span', { class: 'it' }, b)); return li; }));
+  ul.replaceChildren(...items.filter(t => EDITAR || t.trim()).map(t => { const [a, b = ''] = par ? t.split('\n') : [t]; const li = crear('li', {}, crear(par ? 'b' : 'span', { class: 'it' }, a)); if (ul.matches('.faq') && !EDITAR) { const q = li.firstChild; q.setAttribute('role', 'button'); q.tabIndex = 0; q.setAttribute('aria-expanded', 'false'); }
+    if (par) li.append(crear('span', { class: 'it' }, b)); return li; }));
 }
 
 // ---------- servicios: orden, ocultos y agregados ----------
@@ -118,9 +119,9 @@ css.textContent = `[data-c],[data-l] .it{cursor:text;outline:1px dashed color-mi
 .ed.cf{position:absolute;z-index:6;top:calc(var(--alto) + 14px);right:16px;box-shadow:0 2px 12px rgba(0,0,0,.4)}.gira .ed.cf{right:auto;left:16px}
 .lista [data-l] li,.nombres li{position:relative;display:block;padding-right:100px}.lista [data-l] li::before{display:none}
 .qs{position:absolute;right:0;top:8px;display:flex;gap:6px}.qs .ed{width:44px;padding:0}.mas{margin-top:14px}
-.tipos li{padding-top:64px!important}.tipos .it{display:block;margin-bottom:14px}.tipos .qs{left:0;right:auto}
+.tipos li,.pasos li{position:relative}.pasos li{padding-top:64px!important}.pasos .qs{left:0;right:auto}.faq li span{display:block!important}.faq b::after{display:none!important}.tipos li{padding-top:64px!important}.tipos .it{display:block;margin-bottom:14px}.tipos .qs{left:0;right:auto}
 p[data-c]{white-space:pre-wrap}[data-d]{cursor:pointer;outline:1px dotted #c0a271;outline-offset:3px}
-.vias{position:relative}.apagada>:not(.bs){opacity:.3}.imagen{position:relative}
+.vias{position:relative;padding-top:56px;background:#cbbfae}.vias>.bs{padding:0;flex-direction:row}.apagada>:not(.bs){opacity:.3}.imagen{position:relative}
 .bs{position:absolute;z-index:6;top:8px;right:12px;display:flex;gap:6px}.bs .ed{min-height:40px;padding:6px 12px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
 .nueva{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:32px 16px;background:#faf6ef;color:#2a1d15}
 .nav [data-c]{outline:0!important;cursor:pointer}
@@ -136,7 +137,7 @@ function controles() {
     const k = ul.dataset.l, mandar = v => { document.activeElement.blur(); avisar({ t: 'lista', k, v }); };
     $$('li', ul).forEach((li, i) => { if (li.querySelector('.qs')) return; $$('.it', li).forEach(escribible); const q = document.createElement('div'); q.className = 'qs';
       q.append(boton('↑', '', 'Subir', () => { if (!i) return; const v = leerLista(ul); v.splice(i - 1, 0, v.splice(i, 1)[0]); mandar(v); }), boton('×', '', 'Quitar', () => { const v = leerLista(ul); v.splice(i, 1); mandar(v); })); li.append(q); });
-    if (!ul.nextElementSibling?.classList.contains('mas')) ul.after(boton('+ Agregar', 'mas', 'Agregar a la lista', () => mandar([...leerLista(ul), 'par' in ul.dataset ? 'Sigla\nEscribí acá' : 'Escribí acá'])));
+    if (!ul.nextElementSibling?.classList.contains('mas')) ul.after(boton('+ Agregar', 'mas', 'Agregar a la lista', () => mandar([...leerLista(ul), 'par' in ul.dataset ? (ul.matches('.faq') ? 'Pregunta' : 'Título') + '\nEscribí acá' : 'Escribí acá'])));
   });
   $$('.portada>img,.tapa .foto img,.retrato img,.imagen img').forEach(i => { const s = i.closest('.retrato,.imagen,section'); if (!s.querySelector('.ed.cf')) s.append(boton('Cambiar foto', 'cf', 'Cambiar foto', () => avisar({ t: 'foto', k: i.dataset.f }))); });
   // barra de cada sección
